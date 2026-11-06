@@ -144,7 +144,8 @@ export async function loadSeededFixtures(root = DEFAULT_SEEDED_ROOT): Promise<Se
   }
   const ids = new Set<string>();
   const datasets: SeededDataset[] = [];
-  for (const entry of manifest.files) {
+  const files: readonly ManifestFile[] = manifest.files;
+  for (const entry of files) {
     if (!(FAMILIES as readonly string[]).includes(entry.family) || entry.split !== splitFor(entry.seed) ||
       entry.id !== `${entry.family}-${entry.seed}` || ids.has(entry.id)) throw new Error('Invalid/repeated manifest dataset identity.');
     ids.add(entry.id);

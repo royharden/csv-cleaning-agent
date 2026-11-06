@@ -58,6 +58,10 @@ export interface AppState {
 const fixtureModules = import.meta.glob<{ default: unknown }>('/fixtures/plans/*.json', { eager: true });
 const fixtureRecords: readonly unknown[] = Object.values(fixtureModules).map((module) => module.default);
 const message = (error: unknown): string => error instanceof Error ? error.message : String(error);
+function liveInvokeBody(body: unknown): Record<string, unknown> {
+  if (typeof body !== 'object' || body === null || Array.isArray(body)) throw new Error('Live function body must be a JSON object.');
+  return body as Record<string, unknown>;
+}
 const now = (): string => new Date().toISOString();
 
 export function applyBlockReason(session: Session | undefined): string | undefined {
@@ -126,7 +130,7 @@ export class AppController {
         status: 'reserved', price_table_date: 'unknown', cost_usd: null, reserved_usd: 0, cost_provenance: 'unknown' };
       this.publish({ ...this.state, calls: [...(this.state.calls ?? []), base] });
       try {
-        const { data, error } = await supabase.functions.invoke(name, { body, headers: { Authorization: `Bearer ${session.access_token}` } });
+        const { data, error } = await supabase.functions.invoke(name, { body: liveInvokeBody(body), headers: { Authorization: `Bearer ${session.access_token}` } });
         if (error !== null) throw error;
         if (data === null || typeof data !== 'object' || data.ok !== true || typeof data.raw !== 'string') throw new Error(data?.error?.message ?? 'Provider returned an invalid response.');
         const response = data as ProviderReply;
