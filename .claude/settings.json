@@ -5,7 +5,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"C:/Users/Roy Harden/.local/bin/xexport.exe\" current --from-hook --format html --mode append --quiet --out \"C:/Users/Roy Harden/OneDrive/PJ-OD/Bolt.New/csv-cleaning-agent/.chatexports\" || exit 0"
+            "command": "\"C:/Users/Roy Harden/.local/bin/xexport.exe\" current --from-hook --format both --mode append --quiet --out \"C:/Users/Roy Harden/OneDrive/PJ-OD/Bolt.New/csv-cleaning-agent/.chatexports\" || exit 0"
           }
         ]
       }
@@ -15,7 +15,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"C:/Users/Roy Harden/.local/bin/xexport.exe\" subagents --from-hook --format html --mode append --quiet --out \"C:/Users/Roy Harden/OneDrive/PJ-OD/Bolt.New/csv-cleaning-agent/.chatexports\" || exit 0"
+            "command": "\"C:/Users/Roy Harden/.local/bin/xexport.exe\" subagents --from-hook --format both --mode append --quiet --out \"C:/Users/Roy Harden/OneDrive/PJ-OD/Bolt.New/csv-cleaning-agent/.chatexports\" || exit 0"
           }
         ]
       }
