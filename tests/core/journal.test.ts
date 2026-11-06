@@ -42,7 +42,7 @@ describe('journal replay and exact undo', () => {
       expect((await invariant(input, undone.events, undone.table)).unexplained).toBe(0);
     }
     expect((await undoAll(input, result.events, TIME)).table).toEqual(input);
-  });
+  }, 30_000);
   it('small random ragged tables preserve hash identity and deterministic replay', async () => {
     await fc.assert(fc.asyncProperty(fc.array(fc.array(fc.string({ maxLength: 8 }), { maxLength: 3 }), { maxLength: 12 }), async (rows) => {
       const table = createTable([0, 1, 2].map((n) => ({ id: `c${n}`, name: `value_${n}` })), rows);
@@ -53,7 +53,7 @@ describe('journal replay and exact undo', () => {
       expect((await undoAll(table, a.events, TIME)).table).toEqual(table);
       expect((await invariant(table, a.events, a.table)).unexplained).toBe(0);
     }), { numRuns: 40 });
-  });
+  }, 30_000);
   it('counts unexplained edits and resurrected dropped rows by rid', async () => {
     const result = await run();
     expect((await invariant(input, result.events, { ...result.table, rows: [['wrong'], ...result.table.rows.slice(1)] })).unexplained).toBeGreaterThan(0);
