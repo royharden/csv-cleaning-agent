@@ -2,16 +2,16 @@
 
 A local-first CSV/TSV review app: propose a plan, inspect cumulative previews, approve changes, apply an append-only journal, undo, and export independently checkable artifacts. React 18, TypeScript and Vite source is present, with eight pure transforms, rules/fixture/live planner adapters, two Deno edge functions and a synthetic evaluation harness.
 
-**Construction only — runtime unverified (2026-10-24).** Nothing has been installed, typechecked, linted, tested, generated, built, served, evaluated, called at a provider, deployed or published in this construction run. Authored tests are not passing tests. No measured results exist; performance/accuracy/cost claims must come from future `results/results.md` and its JSONL receipts. The inner repository is local only, has no remote, and has never been pushed.
+**Status (2026-11-28): locally tested, live mode unverified.** Dependencies are locked in `package-lock.json`, and `npm test` passes 347 tests across 26 files (10 skipped), including a plan, journal and IndexedDB session-reload journey test. Live provider calls, edge-function deployment, Bolt import and evaluation runs have not been executed. No measured results exist; performance/accuracy/cost claims must come from future `results/results.md` and its JSONL receipts.
 
-## Start after activation is authorized
+## Getting started
 
-Run commands from this inner `csv-cleaning-agent/` repository, not the outer planning shell. `package.json` declares Node `>=22.13`; compatibility is pending. Dependency versions are ranges, **no lockfile exists**, and neither availability nor resolved compatibility has been verified. The first install is `npm install`; inspect and commit the resulting lockfile before later reproducible `npm ci` installs.
+Run commands from this inner `csv-cleaning-agent/` repository, not the outer planning shell. `package.json` declares Node `>=22.13`; compatibility is pending. A lockfile is committed; install with `npm ci`.
 
 Follow [DEFERRED-VALIDATION](docs/DEFERRED-VALIDATION.md#first-activation-order) in order: install/lockfile → typecheck → lint → tests → fill and rerun golden digests → seed/reproducibility → rekey fixtures → keyless mock → browser checks → verify → offline eval → auth/function/API/provider preparation → hard-cap proof → separately authorized live checks → Bolt inspection. These commands are instructions for that future run, not execution receipts.
 
 ```sh
-npm install
+npm ci
 npm run typecheck
 npm run lint
 npm test
@@ -50,4 +50,4 @@ Input limits: 5,000,000 bytes, 20,000 data records, 60 columns. Missing ragged p
 
 `src/core` contains CSV I/O, profiles, transforms, review, journal/undo/verify, plan/rulings, planners and ledger types. `src/app/controller.ts`, `src/ui` and `src/store/idb.ts` wire the browser journey and atomic local snapshots. `supabase/functions/{propose-plan,judge-categories}` each own their contract/prompt/provider/entrypoint. `scripts/seededdirty` and `scripts/eval` generate and score synthetic data; `scripts/verify.ts` checks saved artifacts. Optional `scripts/raha-download.ts` is inert without explicit opt-in and owner terms review; external data stays in ignored `data/external/`, outside CI/eval. No Raha data is committed or downloaded.
 
-Database path: **none**. No application tables, migrations, buckets, RLS, Realtime or workers are required. Future live functions still need a Bolt Cloud/Supabase-powered project and anonymous Auth. The handoff is inspection/preparation only; remote creation, GitHub push, Bolt import, provisioning and publication are not authorized by these instructions.
+Database path: **none**. No application tables, migrations, buckets, RLS, Realtime or workers are required. Future live functions still need a Bolt Cloud/Supabase-powered project and anonymous Auth. Source is published on GitHub; Bolt import and provisioning have not been done.
