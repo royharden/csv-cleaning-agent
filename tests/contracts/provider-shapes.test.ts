@@ -69,7 +69,7 @@ describe('browser/edge provider contract equality', () => {
     expect(JudgeCategoriesRequestSchema.safeParse({ ...judged, profile: duplicateExact }).success).toBe(false);
   });
   it('parses the first JSON object only, respecting quoted braces', () => {
-    expect(firstJsonObject('text {"note":"}\\\"{","x":1} {"x":2}')).toEqual({ note: '}"{', x: 1 });
+    expect(firstJsonObject('text {"note":"}\\"{","x":1} {"x":2}')).toEqual({ note: '}"{', x: 1 });
     expect(() => firstJsonObject('text {broken} {"version":1,"steps":[]}')).toThrow();
   });
   it('makes exactly one call for malformed output and returns a displayed rejection', async () => {

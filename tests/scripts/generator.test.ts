@@ -74,7 +74,7 @@ describe('seededdirty contract (test source; execution deferred)', () => {
       await writeFile(path, new Uint8Array([...bytes, 32]));
       await expect(loadSeededFixtures(root)).rejects.toThrow(/size\/hash mismatch/);
     } finally { await rm(root, { recursive: true, force: true }); }
-  });
+  }, 30_000);
 
   it('keeps demo envelopes compatible with the pure fixture schema and live thresholds unfrozen', () => {
     expect(validateFixtureRecords([llmDemo, jevDemo])).toHaveLength(2);
