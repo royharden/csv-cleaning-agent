@@ -1,3 +1,5 @@
+> **Historical design notes.** The [current operating guide](../README.md) supersedes the earlier runtime, privacy and evaluation claims below. New sessions keep journals in memory. Paid planning and live evaluations are disabled. Display exports prefix risky cells. Previous browser storage may remain. See the guide for recovery and measured migration results.
+
 # Known design limitations
 
 The CSV is re-serialized on export. Original quoting and arbitrary mixed record terminators are not preserved: record terminators outside quoted fields normalize to the detected majority terminator. Embedded cell newlines remain cell content. Byte-exact recovery is available through the retained original blob.
@@ -24,7 +26,7 @@ Public live attestation/browser in-memory records are not global spend enforceme
 
 Synthetic gold-assisted benchmarks/oracles cannot establish general real-data accuracy. Literal oracle intentionally lacks the extra mangle/good-row-drop veto of oracle+ops. Node-only synthetic direct comparator is matched 200×6 and may exceed its 4,096-token response cap; failed/missing comparisons are not success. Generation/hashes/dev freeze, accuracy, cost and Jev inclusion are unmeasured. `goldenflow` is excluded pending license/install verification. Raha terms/inclusion are undecided; no external data is committed.
 
-Source/tests exist but installs, lockfile, typecheck/lint/tests, golden digest completion, generation/rekeying, build/browser/eval/provider/deploy/publication are pending. Experimental Node stripping parses `.ts` only; `.tsx` gets inspection only. Lexical path/export checks do not establish types/runtime resolution. DEFERRED-VALIDATION.md holds activation order and remaining decisions. The evaluator keeps all static text above this single marker and rewrites only below it.
+See the [operating guide](../README.md) for current verification and privacy instructions. Live calls are disabled.
 
 <!-- generated-by-eval:below -->
 

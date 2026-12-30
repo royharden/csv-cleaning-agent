@@ -1,6 +1,7 @@
 import sampleUrl from '../../fixtures/demo/orders-demo.csv?url';
 import { MAX_INPUT_BYTES } from '../core/constants.ts';
 import { parseBytes, type ParseMeta } from '../core/csv/parse.ts';
+import { displayTable } from '../core/csv/display.ts';
 import { encodeTable, exportOptionsFromMeta } from '../core/csv/serialize.ts';
 import { apply } from '../core/journal/apply.ts';
 import { createGenesis, serializeJournal, type ApplyEvent, type JournalEvent } from '../core/journal/events.ts';
@@ -24,7 +25,7 @@ import { createRuling, parseRulings, serializeRulings, type Ruling } from '../co
 import type { ColumnId, Table } from '../core/table.ts';
 import { loadSession, saveSession, type SavedSession } from '../store/idb.ts';
 
-export type ExportKind = 'cleaned' | 'journal' | 'plan' | 'rulings' | 'original';
+export type ExportKind = 'cleaned' | 'verification' | 'journal' | 'plan' | 'rulings' | 'original';
 export type PlannerChoice = 'rules' | 'fixture' | 'llm' | 'jev';
 export interface Session {
   readonly filename: string;
@@ -93,7 +94,7 @@ async function derive(record: SavedSession, review?: ReviewState): Promise<Sessi
     report: await invariant(record.input, folded.events, folded.table) };
 }
 
-/** All asynchronous user intents share one queue. Publish only after the candidate snapshot is durable. */
+/** All asynchronous user intents share one queue. Publish only after the in-memory snapshot is saved. */
 export class AppController {
   private state: AppState = { busy: false, ready: false, live: false, gate: liveGate(import.meta.env.VITE_LIVE_ENABLED, supabase !== null, false), calls: [] };
   private readonly listeners = new Set<() => void>();
@@ -308,10 +309,13 @@ export class AppController {
       const session = this.requireSession();
       let blob: Blob;
       let filename: string;
-      if (kind === 'original') { blob = session.original; filename = session.filename; }
+      if (kind === 'original') { blob = session.original; filename = 'original.bin'; }
       else if (kind === 'cleaned') {
-        const bytes = encodeTable(session.table, exportOptionsFromMeta(session.meta));
+        const bytes = encodeTable(displayTable(session.table), exportOptionsFromMeta(session.meta));
         blob = new Blob([new Uint8Array(bytes)], { type: 'text/csv;charset=utf-8' }); filename = 'cleaned.csv';
+      } else if (kind === 'verification') {
+        const bytes = encodeTable(session.table, exportOptionsFromMeta(session.meta));
+        blob = new Blob([new Uint8Array(bytes)], { type: 'application/octet-stream' }); filename = 'verification.bin';
       } else if (kind === 'journal') {
         blob = new Blob([serializeJournal(session.events)], { type: 'application/x-ndjson' }); filename = 'journal.jsonl';
       } else if (kind === 'rulings') {

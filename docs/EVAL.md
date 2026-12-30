@@ -1,3 +1,5 @@
+> **Historical design notes.** The [current operating guide](../README.md) supersedes the earlier runtime, privacy and evaluation claims below. New sessions keep journals in memory. Paid planning and live evaluations are disabled. Display exports prefix risky cells. Previous browser storage may remain. See the guide for recovery and measured migration results.
+
 # Evaluation contract
 
 Construction status: source and focused test source only. Dependencies, generation, evaluation, tests, type resolution and provider calls have not run. There are no measured results yet. Static parsing is not runtime validation.
@@ -37,11 +39,11 @@ Jev remains optional/experimental: its default-on gate is not yet measured and n
 
 `docs/LIMITATIONS.md` preserves all static text above `<!-- generated-by-eval:below -->` exactly. The evaluator rewrites only below that unique marker, listing every wrongly changed coordinate/value and every missed or violated preserve/repair trap by name, with method, population, review mode and provenance. Withhold, validator-reject and format traps require their dedicated tests; absence from the cell missed-trap list is not a pass. M7 may extend the static section while preserving the marker.
 
-Focused source tests are `tests/scripts/scorer.test.ts` and `tests/scripts/oracle.test.ts`: reordered rid alignment, all four cell classes, dropped-error non-credit, true-duplicate lineage, header fixes, missing/empty distinction, dev-only subset selection, static-marker preservation, literal/extended oracle differences and cumulative rejected-predecessor behavior. They have not run. Later validation starts with typecheck and those tests, then seeded reproducibility and all-method evaluation. See `docs/DEFERRED-VALIDATION.md`.
+See the [operating guide](../README.md) for current verification and privacy instructions. Live calls are disabled.
 
 ## Explicit live evaluation (pending)
 
-Follow the ordered first activation checklist in DEFERRED-VALIDATION before evaluating. `npm run seed -- --freeze-date YYYY-MM-DD` records the actual owner-approved freeze date after dev-only tuning and reproducibility; no freeze is established here. The current CLI has no seed-101-only budget-selection flag: any such alternative must be predeclared and implemented consistently before comparisons, never selected after outcomes.
+See the [operating guide](../README.md) for current verification and privacy instructions. Live calls are disabled.
 
 Future `npm run eval -- --live` reads ignored `.env.local` plain `NAME=value` lines, with process environment overrides. Node calls providers directly through the same pure adapters as the functions, without requiring edge deployment. `PLANNER_MODEL` and Anthropic key (takes precedence), or compatible key + owner HTTPS base URL, configure generative calls; `TYPESAFE_API_KEY` configures Jev. All endpoint/model/usage/pricing compatibility remains pending. Recheck current official TypeSafe docs for endpoint, question discriminator/instructions/Noul, pinned jev-1.13.0, limits and usage before any paid call.
 

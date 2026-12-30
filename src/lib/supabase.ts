@@ -11,5 +11,5 @@ export function configuredClient(env: Readonly<Record<string, unknown>>): Supaba
   } catch { return null; }
 }
 
-// Construction of the client makes no call. M6 owns explicit live activation and anonymous sign-in.
-export const supabase = configuredClient(import.meta.env);
+// Ignore deployment credentials in this offline build.
+export const supabase: SupabaseClient | null = configuredClient({});

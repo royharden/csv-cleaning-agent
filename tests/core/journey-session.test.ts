@@ -1,4 +1,4 @@
-/** Representative local journey: parse, reviewable rules plan, journal apply, IndexedDB reload. */
+/** Representative local journey: parse, reviewable rules plan, journal apply, ephemeral session. */
 import 'fake-indexeddb/auto';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
@@ -50,7 +50,7 @@ function persisted(session: SavedSession) {
 }
 
 describe('local csv plan journal and session reload', () => {
-  it('keeps the reviewable plan and journal across a fresh session load', async () => {
+  it('keeps the reviewable plan and journal only until reload', async () => {
     const bytes = readFileSync(DEMO);
     const parsed = parseBytes(bytes);
     expect(parsed.ok).toBe(true);
@@ -94,9 +94,11 @@ describe('local csv plan journal and session reload', () => {
       notes: [...(planned.notes ?? [])],
     };
     await saveSession(saved);
-    vi.resetModules();
+
     const fresh = await import('../../src/store/idb.ts');
     const loaded = await fresh.loadSession();
+    vi.resetModules();
+    expect(await (await import('../../src/store/idb.ts')).loadSession()).toBeNull();
     expect(loaded).not.toBeNull();
     if (loaded === null) return;
     expect(persisted(loaded)).toEqual(persisted(saved));

@@ -46,7 +46,8 @@ export async function callTypeSafeTestPair(state: SyntheticPairState, config: Ju
 async function callTypeSafePayload(payload: TypeSafeRequest, pairs: readonly { readonly column: string; readonly a: string; readonly b: string }[], config: JudgeConfig, options: JudgeOptions): Promise<JudgeSuccess> {
   requireSecret(config.apiKey, 'TYPESAFE_API_KEY');
   const started = performance.now();
-  const fetcher = options.fetch ?? fetch;
+  const fetcher = options.fetch;
+  if (!fetcher) throw new Error('Network transport disabled');
   const result = await withDeadline(async (signal) => {
     let response: Response;
     try {

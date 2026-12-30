@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "currency": "USD",
+  "sourceRows": 8,
+  "importedRows": 2,
+  "heldRows": 6,
+  "sourceCents": "3000",
+  "importedCents": "1600",
+  "heldCents": "1400",
+  "deltaCents": "0",
+  "quarantine": [
+    "shared-email",
+    "name-conflict",
+    "invalid-email",
+    "unmatched",
+    "multiple-bills",
+    "multiple-bills"
+  ]
+}

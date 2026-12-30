@@ -1,53 +1,55 @@
 # CSV Cleaning Agent
 
-A local-first CSV/TSV review app: propose a plan, inspect cumulative previews, approve changes, apply an append-only journal, undo, and export independently checkable artifacts. React 18, TypeScript and Vite source is present, with eight pure transforms, rules/fixture/live planner adapters, two Deno edge functions and a synthetic evaluation harness.
+Operations teams moving accounts from CRM to billing need to catch ambiguous identities before they combine balances. Preview the links, review each hold, and prove that every cent is accounted for. The migration CLI writes a separate link file. It never edits either source.
 
-**Status (2026-11-28): locally tested, live mode unverified.** Dependencies are locked in `package-lock.json`, and `npm test` passes 347 tests across 26 files (10 skipped), including a plan, journal and IndexedDB session-reload journey test. Live provider calls, edge-function deployment, Bolt import and evaluation runs have not been executed. No measured results exist; performance/accuracy/cost claims must come from future `results/results.md` and its JSONL receipts.
+![Rendered synthetic migration report with two links, six holds and zero delta](fixtures/demo/report.svg)
 
-## Getting started
+## Run the synthetic example
 
-Run commands from this inner `csv-cleaning-agent/` repository, not the outer planning shell. `package.json` declares Node `>=22.13`; compatibility is pending. A lockfile is committed; install with `npm ci`.
-
-Follow [DEFERRED-VALIDATION](docs/DEFERRED-VALIDATION.md#first-activation-order) in order: install/lockfile → typecheck → lint → tests → fill and rerun golden digests → seed/reproducibility → rekey fixtures → keyless mock → browser checks → verify → offline eval → auth/function/API/provider preparation → hard-cap proof → separately authorized live checks → Bolt inspection. These commands are instructions for that future run, not execution receipts.
+Use Node 24 and npm in the project directory. Install once with `npm ci --ignore-scripts`. Then run
 
 ```sh
-npm ci
-npm run typecheck
-npm run lint
-npm test
+node --import tsx scripts/migrate.ts demo
 ```
 
-Then finish golden-vector digests, generation and rekeying as described in that checklist before `npm run demo`. `fixtures/plans/demo.llm.json` and `demo.jev.json` are hand-authored `synthetic-fixture` records with `profile_hash: "PENDING"`; PENDING never matches. Until `npm run fixtures:rekey` runs, fixture replay must fail actionably. Golden vector SHA-256 expectations are `PENDING-first-run`; inspect computed digests, pin them, and rerun their assertions in Node and a browser. Seeded CSVs/MANIFEST and results are absent until explicitly generated. No demo file is scored.
+This command profiles [six CRM accounts](fixtures/demo/crm.csv) and [eight billing rows](fixtures/demo/billing.csv), compares two matching rules, applies the proposed links in memory, undoes the change and repeats it. Inspect the JSON locally. No server, login or API key is needed.
 
-`npm run demo` uses `.env.demo` (`VITE_DEMO_MODE=1`). With public backend configuration absent, the client is null and the app starts in **Mock mode**. Rules is the offline default; LLM synthetic fixture replay and Jev fixture replay need their exact keyed profile. `npm run build` runs typecheck then Vite and is intended to write `dist/`; it has not run. `npm run check:syntax` only parses erasable `.ts` through an experimental Node API; `.tsx` is inspection-only, with no import/type/runtime validation.
+## Decide which links to accept
 
-## Review the bundled demo
+1. Provide UTF-8 comma-delimited files with consistent line endings, up to 5 MB and 20,000 records each. Use the exact header order in the examples. IDs must be unique per file and contain 1–64 ASCII letters, digits, underscores or hyphens. Supply USD cents as canonical signed integers up to 18 digits. Invalid widths, duplicate IDs, missing amounts and parser warnings stop the batch.
+2. Run the preview below. It reports each column's empty, distinct and formula-like counts in header order. Names and email addresses are trimmed, lowercased and whitespace-normalized only for comparison. A link requires a supported email appearing once on each side and equal nonempty names. Keep both files unchanged.
+3. Review the billing IDs in `holds`. B3 shares an address, B4 has a name conflict, B5 lacks an address, B6 lacks a CRM match and B7–B8 compete for one account. Check independent evidence and correct a separate source copy before previewing again. Never assign the first candidate merely to clear a hold.
+4. Confirm source rows and cents equal imported plus held. To accept, replace DIGEST with the reviewed preview digest. Apply creates a new JSON relation containing billing ID, CRM ID and exact cents. Consumers must select the new file explicitly.
 
-This is a future browser acceptance walkthrough, not a completed demo. Use **Load sample: orders-demo.csv**, the hand-authored `fixtures/demo/orders-demo.csv` (40 data rows, seven columns by source intent). It contains non-snake headers, padded amounts including a 20-digit amount, padded duplicate rows, `NYC`/`New York` and case variants, `NA`, ambiguous dates, a formula-like cell and two instruction-like notes.
+```sh
+node --import tsx scripts/migrate.ts preview fixtures/demo/crm.csv fixtures/demo/billing.csv
+node --import tsx scripts/migrate.ts apply fixtures/demo/crm.csv fixtures/demo/billing.csv DIGEST links.json
+node --import tsx scripts/migrate.ts undo fixtures/demo/crm.csv fixtures/demo/billing.csv DIGEST links.json restored.json
+```
 
-1. Read encoding, delimiter, terminator and ragged-record information. Acknowledge the validation report; Apply stays blocked until acknowledgement. Before excluding anything, inspect the instruction-withholding count locally. Exclude `notes` (`c6`); both fixture records are keyed for this exclusion. Inspect **Outbound profile** to see the exact screened disclosure. Whole-row deduplication still reads excluded columns locally.
-2. Generate **Rules · offline default**. Inspect actual proposals and full-file previews; rules is conservative about country-code `NA`, ambiguous dates, leading-zero identifiers and mixed-case names. Rules can combine case/punctuation variants but is expected to miss true aliases. Do not infer measured quality from this example.
-3. Select **LLM · synthetic fixture replay**, then Generate plan. Inspect the four invalid cards and their reasons: missing column, unknown operation, extra keys and invented category target. They are not valid steps awaiting guard confirmation. Valid cards follow in source order: rename, early dedup, trim, number parsing, country nulling, date, category map, final dedup.
-4. Decide cards in order. `j`/`k` selects next/previous, `a` approves, `r` opens a required rejection reason, `e` opens editing, and `c` confirms the next unconfirmed guard. Shortcuts are ignored during text entry. Each card shows changed/unparsed/dropped/header counts, up to five changed-row examples, three largest exact edits and untrusted rationale as escaped text. Guards leave a valid step unconfirmed; each guard requires its own confirmation before approval.
-5. Approve rename. Reject early dedup after reading `dedup_before_trim` (for example, “Trim before deduplication”). Approve trim and number parsing. Reject country nulling with **“NA is Namibia”** after reading `null_shape_majority`. Edit the date to **DD/MM/YYYY**, save, read the recomputed preview, confirm `date_order`, and approve. Edit the city mapping from `NYC` to the observed `New York`, save and approve after any required confirmations. Approve final dedup.
-6. Go back and reject the already-approved trim temporarily. Its downstream number preview now leaves padded amounts unparsed; affected downstream approvals/confirmations become stale. Apply must block. Restore trim approval, then review and re-approve the entire recomputed suffix (number, date, category map, final dedup), re-confirming guards where required; leave the country rejection in place. No previous approval is silently reused against changed data.
-7. Before Apply, download `rulings.jsonl`, then Generate plan again with **LLM · synthetic fixture replay**. Generating replaces the review and resets its approvals and edits. The country rejection was recorded after trim changed the padded `NA ` value to `NA`; the regenerated review starts from the raw profile. Restore the earlier decisions in order: approve rename, reject early dedup, then approve trim and number parsing, confirming any required guards. Import the exported `rulings.jsonl` to trigger replay at that matching predecessor; the `NA` proposal should now be pre-rejected with **“NA is Namibia”** (expected; untested). Rulings are profile/params bound. Repeat the intended date/category edits, confirmations and approvals, then approve final dedup before Apply.
-8. Click **Apply recorded approvals**. Inspect journal fingerprints, output hash and invariant panel (expected unexplained differences: zero; untested). In **Restore an earlier point**, use **Keep through step N** for the active event before final dedup; this N counts applied events, not invalid/rejected cards. Undo all and compare to the input hash. Reapply the retained reviewed plan once back at its original review input; compare the output hash with the first Apply. Undo/reapply append events rather than erasing history.
-9. Export `cleaned.csv`, `journal.jsonl`, approved `plan.json`, `rulings.jsonl`, and the original blob (`orders-demo.csv`). Imported plans resolve original headers again and need fresh approvals. Export warns about formula-like cells; the app does not neutralize formulas. Handle artifacts as sensitive: journals retain old/new values and dropped rows.
-10. After browser export, run verification from this inner repository with explicit paths to the exported files: `npm run verify -- "<exports-dir>/journal.jsonl" "<exports-dir>/orders-demo.csv" "<exports-dir>/cleaned.csv"` (replace `<exports-dir>` with the actual absolute export directory). Inspect its actual result and counts. Tamper a separate copy and require failure with an event index/field where applicable. **Verify proves consistency, not authenticity**: a party rewriting every artifact and hash can produce a new consistent history.
+**Rollback** requires the same source bytes, digest and unchanged link relation. Select the new empty `restored.json` as current to return to the original unlinked state. The previous file remains available. Existing output paths are refused. After interruption, quarantine any incomplete output, compare against a fresh preview and retry to a new path. This tool cannot reverse downstream writes. Limit file access using a private working directory. Digests detect inconsistent inputs. Anyone with the data can recompute them, so authorization rests with the local operator and filesystem permissions.
 
-## Data boundary and limitations
+## How it works
 
-Raw user CSV bytes, full table/profile, previews, edits, journal and rulings stay in the browser/IndexedDB and exported local files. Mock planners make no model calls; loading the bundled sample fetches an app asset. In live planning only the displayed bounded profile travels to the edge function and provider: screened labels, aggregate statistics and at most eight shared strings per included column, each at most 40 characters. Screening examines full originals before clipping. Exclusions remove the column from outbound disclosure; aggregate duplicate counts still describe whole rows. Screening is a finite heuristic, not anonymization. See [PRIVACY](docs/PRIVACY.md).
+The [migration module](scripts/migration.ts) uses the existing CSV parser and profile engine, indexes both sources by normalized email, partitions each billing record into a link or hold and reconciles integer totals with BigInt. The [CLI](scripts/migrate.ts) recomputes the plan on apply and verifies the entire relation on undo. Extend matching by adding a reason code, labelled cases and a repeat-run check before changing the rule. The [version 1 import summary](fixtures/demo/import-summary.json) is the local integration example. Only share the contract object. It contains counts, decimal strings for cents and one reason per held record. The rest of the preview includes identifiers.
 
-Jev is **experimental and optional**, not default-on: its pairs/siblings use only screened, untruncated disclosed values. The shared eight-value cap may constrain recall below rules, which sees all values locally. Full-vocabulary alias recall is the inclusion gate; eligible-candidate recall is a diagnostic. No gate, robustness, price or provider compatibility result exists. Wider disclosure is not built. The synthetic Node-only `llm_direct` comparator sends synthetic cells (maximum matched 200×6); it is never a route for a user's CSV.
+## Measured results
 
-Live needs anonymous user Auth and a separate owner-configured **hard** provider/project cap. `VITE_LIVE_ENABLED=1` is public owner attestation, not enforcement; browser call records are in-memory with unknown billing, not a durable/global spend meter. Scripted anonymous sign-ins can spend up to the external cap. Node live eval has a separate serial 5 USD reservation boundary, dated owner prices and unknown-usage stop; it is not a cloud cap. See [BOLT-HANDOFF](BOLT-HANDOFF.md) and [EVAL](docs/EVAL.md).
+One local Node 24.22.1 run on the bundled synthetic holdout. The four positive labels are B1–C1, B2–C2, B3–C3 and B4–C5. B5–B8 have no approved link. The baseline picks the first raw email hit. A miss counts against recall even if held for good reason.
 
-Input limits: 5,000,000 bytes, 20,000 data records, 60 columns. Missing ragged positions remain missing. Export preserves uniform detected record terminators; **mixed terminators normalize to the detected majority** (spec narrowing), and quoting is reserialized. windows-1252 inputs export as UTF-8 with notice. Only the original blob preserves exact input bytes. [VOCABULARY](docs/VOCABULARY.md) records exact constants; [LIMITATIONS](docs/LIMITATIONS.md) separates design limits from future measured failures.
+| Method | Precision | Recall | False merges | Unresolved |
+|---|---:|---:|---:|---:|
+| First raw email hit | 2/5 (40%) | 2/4 (50%) | 3 | 3/8 |
+| Unique email and name | 2/2 (100%) | 2/4 (50%) | 0 | 6/8 |
 
-## Source map
+The new rule recovered B1 despite spacing and case, but withheld B4 despite a real name change. It imported 1,600 cents and held 1,400 including a refund. The difference from 3,000 source cents was zero. Undo restored zero links and both links replayed identically. One preview took 8.11 ms excluding startup. No model ran, so per-request inference cost and latency are inapplicable. These eight cases cannot establish real-world accuracy. Recycled addresses with identical names may still fool the matcher. Multiple invoices per account, fuzzy identities and live cutover require separate policies.
 
-`src/core` contains CSV I/O, profiles, transforms, review, journal/undo/verify, plan/rulings, planners and ledger types. `src/app/controller.ts`, `src/ui` and `src/store/idb.ts` wire the browser journey and atomic local snapshots. `supabase/functions/{propose-plan,judge-categories}` each own their contract/prompt/provider/entrypoint. `scripts/seededdirty` and `scripts/eval` generate and score synthetic data; `scripts/verify.ts` checks saved artifacts. Optional `scripts/raha-download.ts` is inert without explicit opt-in and owner terms review; external data stays in ignored `data/external/`, outside CI/eval. No Raha data is committed or downloaded.
+## Cleaning a single file
 
-Database path: **none**. No application tables, migrations, buckets, RLS, Realtime or workers are required. Future live functions still need a Bolt Cloud/Supabase-powered project and anonymous Auth. Source is published on GitHub; Bolt import and provisioning have not been done.
+Run `npm run dev` on a private local machine. Load the sample, inspect the profile, propose rules, review each step, apply and inspect the invariant report. Undo restores recorded changes. The browser cleaner and CLI share parsing and profiling. They run independently. Paid browser planning, evaluation and server endpoints are disabled.
+
+New browser sessions keep data in page memory. Save required artifacts before reload. **Upgrading from an earlier release** may leave originals and journals in IndexedDB on the old origin. This version neither reads nor deletes those records. Before cleanup, use the prior trusted offline build on the same browser profile and origin to recover needed downloads. Verify backups and obtain the data owner's approval before removing only the old `csv-cleaning-agent` database in browser storage tools.
+
+The display CSV prefixes formula-like headers and cells with an apostrophe. Import as text and check spreadsheet settings. Raw downloads and journals may contain sensitive, executable spreadsheet values. Keep them private and out of spreadsheets. Check consistency with `npm run verify -- journal.jsonl original.bin verification.bin`. Journal hashes cannot prove authenticity.
+
+Run `npm test`, `npm run lint` and `npm run build` for verification. This continuation uses the existing MIT-licensed parser, profiler, transformation and journal code. See [license](LICENSE) and [credits](NOTICE).
