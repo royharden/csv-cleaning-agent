@@ -66,7 +66,8 @@ export async function callGenerative(prompt: GenerativePrompt, config: Generativ
   requireSecret(config.model, 'PLANNER_MODEL');
   const url = endpoint(config);
   const started = performance.now();
-  const fetcher = options.fetch ?? fetch;
+  const fetcher = options.fetch;
+  if (!fetcher) throw new Error('Network transport disabled');
   const result = await withDeadline(async (signal) => {
     const headers: Record<string, string> = { 'content-type': 'application/json' };
     let body: unknown;

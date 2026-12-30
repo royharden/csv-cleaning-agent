@@ -1,3 +1,5 @@
+> **Historical design notes.** The [current operating guide](../README.md) supersedes the earlier runtime, privacy and evaluation claims below. New sessions keep journals in memory. Paid planning and live evaluations are disabled. Display exports prefix risky cells. Previous browser storage may remain. See the guide for recovery and measured migration results.
+
 # Privacy and data flow
 
 Source contract, 2026-10-24; runtime and deployed behavior are unverified. No privacy certification, provider retention guarantee or anonymization claim is made.
@@ -22,7 +24,7 @@ Live browser traffic goes to the configured Supabase/Bolt function host. `propos
 
 Anonymous Supabase user sign-in identifies a user session; it does not mean zero identifiers or zero service logs. The functions require a user JWT plus handler identity validation; CORS is not authentication. Platform/Auth/provider infrastructure can observe network metadata and billed requests. No application database, table storage or bucket is supplied for user CSV data. Provider adapters are written without explicit request/response logging, but platform logs and provider behavior remain unverified.
 
-Only `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_DEMO_MODE` and `VITE_LIVE_ENABLED` are public browser configuration. Provider keys stay in server settings or the Node evaluator's ignored `.env.local`, never a `VITE_` variable. Names and consumers are authoritative in [BOLT-HANDOFF](../BOLT-HANDOFF.md); no secret values belong in source, chat or exported receipts.
+See the [operating guide](../README.md) for current verification and privacy instructions. Live calls are disabled.
 
 ## Synthetic evaluation exception
 

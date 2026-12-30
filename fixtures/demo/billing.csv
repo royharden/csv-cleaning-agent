@@ -1,0 +1,9 @@
+billing_id,name,email,cents
+B1, ADA  Lane , ADA@example.test ,1250
+B2,Ben Cole,ben@example.test,350
+B3,Cia Kay,family@example.test,400
+B4,Eve West,eve@example.test,-50
+B5,Unknown,,100
+B6,New User,new@example.test,500
+B7,Fay New,fay@example.test,200
+B8,Fay New,fay@example.test,250
